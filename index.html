@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>یادمان شهدا</title>
+<meta name="description" content="یادمان شهدا؛ جستجو و معرفی شهدا">
+<style>
+:root{--green:#16734a;--gold:#c9a227;--navy:#102a43;--bg:#f8fbf8;--text:#19352d;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.9}
+header{background:linear-gradient(135deg,#fff 0%,#edf8f0 60%,#fff 100%);border-bottom:1px solid #dfe9e2}
+nav{max-width:1100px;margin:auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.logo{font-weight:800;color:var(--navy);font-size:21px}.logo span{color:var(--gold)}
+.hero{max-width:1100px;margin:auto;padding:70px 20px 85px;text-align:center}
+.hero h1{font-size:clamp(30px,6vw,52px);color:var(--navy);margin:0 0 12px}.hero h1 span{color:var(--green)}
+.hero p{max-width:680px;margin:0 auto 28px;color:#53665e}
+.search{max-width:680px;margin:auto;display:flex;background:white;border:1px solid #d7e3db;border-radius:18px;padding:7px;box-shadow:0 10px 35px #153b2412}
+.search input{flex:1;border:0;outline:0;padding:14px;font-size:16px;background:transparent;font-family:inherit}
+button{border:0;border-radius:13px;padding:12px 20px;background:var(--green);color:#fff;font-family:inherit;cursor:pointer}
+main{max-width:1100px;margin:auto;padding:25px 20px 70px}.section-title{color:var(--navy);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid #e1e9e3;border-radius:18px;overflow:hidden;box-shadow:0 5px 20px #153b2410;cursor:pointer;transition:.2s}.card:hover{transform:translateY(-3px)}
+.card img{width:100%;height:230px;object-fit:cover;background:#e9f1eb}.card-body{padding:16px}.card h3{margin:0;color:var(--navy)}.meta{color:#65756e;font-size:13px}
+#detail{display:none}.back{margin-bottom:18px;background:var(--navy)}.detail-head{background:white;border-radius:22px;padding:20px;border:1px solid #e1e9e3}.detail-head img{width:190px;height:230px;object-fit:cover;border-radius:15px;float:right;margin-left:22px}.detail-head h1{color:var(--navy);margin-top:5px}.clear{clear:both}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:25px 0}.tab{background:#eaf4ee;color:var(--green)}.tab.active{background:var(--green);color:white}.panel{background:white;border:1px solid #e1e9e3;border-radius:18px;padding:22px;margin-bottom:20px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.gallery img{width:100%;height:180px;object-fit:cover;border-radius:12px}.video{position:relative;padding-top:56.25%;overflow:hidden;border-radius:15px}.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.empty{text-align:center;padding:40px;color:#65756e}.loading{text-align:center;padding:40px}
+footer{text-align:center;padding:28px;background:var(--navy);color:#dbe8e0}
+@media(max-width:600px){.hero{padding-top:45px}.detail-head img{float:none;width:100%;height:280px;margin:0}.search button{font-size:13px;padding:10px}.card img{height:210px}}
+</style>
+</head>
+<body>
+<header><nav><div class="logo">یادمان <span>شهدا</span></div><button onclick="goHome()">صفحه اصلی</button></nav></header>
+
+<section id="home">
+<div class="hero">
+<h1>به یاد <span>شهدا</span></h1>
+<p>نام و یاد کسانی که برای دفاع از میهن و ارزش‌هایشان جان خویش را تقدیم کردند.</p>
+<div class="search"><input id="searchInput" placeholder="نام شهید را جستجو کنید..." oninput="renderList()"><button onclick="renderList()">جستجو</button></div>
+</div>
+<main>
+<h2 class="section-title">شهدا</h2>
+<div id="list" class="grid"><div class="loading">در حال بارگذاری اطلاعات...</div></div>
+</main>
+</section>
+
+<section id="detail"><main><button class="back" onclick="goHome()">← بازگشت به شهدا</button><div id="detailContent"></div></main></section>
+<footer>یاد و نام شهدا جاودانه است</footer>
+
+<script>
+/*
+  برای اضافه‌کردن شهید بدون کدنویسی:
+  1) یک Google Sheet بسازید.
+  2) اطلاعات شهدا را در ستون‌های مشخص‌شده وارد کنید.
+  3) لینک CSV منتشرشده را در SHEET_CSV_URL قرار دهید.
+*/
+const SHEET_CSV_URL = ""; // لینک CSV گوگل‌شیت را اینجا قرار دهید؛ فعلاً از داده نمونه استفاده می‌شود.
+
+const sampleData=[{
+ id:"1",name:"شهید نمونه",birth:"۱۳۴۵",martyrdom:"۱۳۶۵",place:"نمونه",
+ bio:"این بخش نمونه است. پس از اتصال Google Sheets می‌توانید زندگینامه کامل هر شهید را بدون تغییر کد در همین صفحه مدیریت کنید.",
+ info:"اطلاعات تکمیلی شهید در این قسمت نمایش داده می‌شود.",
+ image:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=80",
+ gallery:"https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=700&q=80",
+ videos:""
+}];
+
+let martyrs=sampleData;
+
+function parseCSV(text){
+ const rows=[];let row=[],cell="",q=false;
+ for(let i=0;i<text.length;i++){let c=text[i],n=text[i+1];
+  if(c=='"'&&q&&n=='"'){cell+='"';i++;continue}
+  if(c=='"'){q=!q;continue}
+  if(c==','&&!q){row.push(cell);cell="";continue}
+  if((c=='\n'||c=='\r')&&!q){if(c=='\r'&&n=='\n')i++;row.push(cell);rows.push(row);row=[];cell="";continue}
+  cell+=c;
+ }
+ if(cell||row.length){row.push(cell);rows.push(row)}
+ if(!rows.length)return[];
+ const head=rows[0].map(x=>x.trim());
+ return rows.slice(1).filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(head.map((h,i)=>[h,(r[i]||"").trim()])));
+}
+async function loadData(){
+ if(!SHEET_CSV_URL){renderList();return}
+ try{
+  const res=await fetch(SHEET_CSV_URL); const text=await res.text();
+  martyrs=parseCSV(text); renderList();
+ }catch(e){document.getElementById("list").innerHTML='<div class="empty">اتصال به Google Sheets برقرار نشد.</div>'}
+}
+function esc(s=""){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function renderList(){
+ const q=document.getElementById("searchInput").value.trim().toLowerCase();
+ const items=martyrs.filter(x=>(x.name||"").toLowerCase().includes(q));
+ document.getElementById("list").innerHTML=items.length?items.map(x=>`
+ <article class="card" onclick="openMartyr('${encodeURIComponent(x.id||x.name)}')">
+ <img src="${esc(x.image||"")}" alt="${esc(x.name)}" onerror="this.style.visibility='hidden'">
+ <div class="card-body"><h3>${esc(x.name)}</h3><div class="meta">${esc(x.place||"")} ${x.martyrdom?" • "+esc(x.martyrdom):""}</div></div>
+ </article>`).join(""):'<div class="empty">شهیدی با این نام پیدا نشد.</div>';
+}
+function openMartyr(id){
+ const x=martyrs.find(a=>(a.id||a.name)==decodeURIComponent(id)); if(!x)return;
+ history.pushState({}, "", "#martyr/"+encodeURIComponent(x.id||x.name));
+ document.getElementById("home").style.display="none";document.getElementById("detail").style.display="block";
+ const imgs=(x.gallery||"").split("|").map(s=>s.trim()).filter(Boolean);
+ const vids=(x.videos||"").split("|").map(s=>s.trim()).filter(Boolean);
+ document.getElementById("detailContent").innerHTML=`
+ <div class="detail-head"><img src="${esc(x.image||"")}" alt="${esc(x.name)}"><h1>${esc(x.name)}</h1>
+ <div class="meta">تولد: ${esc(x.birth||"—")} &nbsp; | &nbsp; شهادت: ${esc(x.martyrdom||"—")} &nbsp; | &nbsp; ${esc(x.place||"")}</div>
+ <p>${esc(x.info||"")}</p><div class="clear"></div></div>
+ <div class="panel"><h2>زندگینامه</h2><p>${esc(x.bio||"زندگینامه ثبت نشده است.")}</p></div>
+ ${imgs.length?`<div class="panel"><h2>گالری تصاویر</h2><div class="gallery">${imgs.map(i=>`<img src="${esc(i)}" alt="${esc(x.name)}">`).join("")}</div></div>`:""}
+ ${vids.length?`<div class="panel"><h2>ویدیو</h2>${vids.map(v=>`<div class="video"><iframe src="${esc(v)}" allowfullscreen></iframe></div>`).join("<br>")}</div>`:""}
+ `;
+}
+function goHome(){history.pushState({}, "", location.pathname);document.getElementById("detail").style.display="none";document.getElementById("home").style.display="block";renderList()}
+window.onpopstate=()=>{if(location.hash.startsWith("#martyr/"))openMartyr(location.hash.slice(8));else goHome()}
+loadData();
+if(location.hash.startsWith("#martyr/"))openMartyr(location.hash.slice(8));
+</script>
+</body></html>
